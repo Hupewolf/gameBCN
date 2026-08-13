@@ -13,9 +13,9 @@ footer.innerHTML = `
                     <div class="g-icon bag-icon"></div>
                     <div class="game-menu-text">Túi đồ</div>
                 </button>
-                <button class="game-menu-btn">
+                <button class="game-menu-btn" id="skill-btn">
                     <div class="g-icon skill-icon"></div>
-                    <div class="game-menu-text">Kỹ năng</div>
+                    <div class="game-menu-text">Thần thông</div>
                 </button>
 
                 <button class="game-menu-btn" id="realm-btn">
@@ -50,11 +50,12 @@ footer.innerHTML = `
 const navBtnArrow = document.querySelector(".nav-btn__arrow");
 
 const isCityPage = window.location.pathname.includes("city.html");
+const isThanThongPage = window.location.pathname.includes("thanThong.html");
 
 NavButton.render("nav-btn-slot", {
-    label: isCityPage ? "Quay về phòng" : "Rời khỏi phòng",
-    icon: isCityPage ? "/img/icon/iconRoom.svg" : "/img/icon/icon sơn môn.svg",
-    href: isCityPage ? "../room/room.html" : "../city/city.html",
+    label: isCityPage ? "Quay về phòng" : isThanThongPage ? "Quay lại phòng" : "Rời khỏi phòng",
+    icon: isCityPage || isThanThongPage ? "/img/icon/iconRoom.svg" : "/img/icon/icon sơn môn.svg",
+    href: isCityPage ? "../room/room.html" : isThanThongPage ? "../room/room.html" : "../city/city.html",
 });
 
 // Render BattleCard phía trên NavButton
@@ -82,5 +83,12 @@ const realmBtn = document.getElementById("realm-btn");
 if (realmBtn) {
     realmBtn.addEventListener("click", () => {
         window.location.href = "../dotPhaCanhGioi/dotPhaCanhGioi.html";
+    });
+}
+
+const skillBtn = document.getElementById("skill-btn");
+if (skillBtn) {
+    skillBtn.addEventListener("click", () => {
+        window.location.href = "../thanThong/thanThong.html";
     });
 }
