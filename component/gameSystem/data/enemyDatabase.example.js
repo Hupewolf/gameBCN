@@ -18,9 +18,10 @@
 //      field `skills` (mảng, có thể nhiều hơn 2 nếu muốn) và `ability`
 //      (tên string, LẤY TỪ danh sách có sẵn trong abilityRegistry.js — không
 //      gõ tuỳ ý, gõ sai tên sẽ báo lỗi rõ ràng ngay khi tạo quái).
-//   7. XONG. Không cần sửa Enemy.js, BattleEngine.js hay bất kỳ file code nào
-//      khác — createEnemyFromConfig() tự đọc field `type` để tạo đúng
-//      Creep/Elite/Boss.
+//   7. XONG. Không cần sửa Creep.js/Elite.js/Boss.js/BattleEngine.js hay bất
+//      kỳ file code nào khác — createEnemyFromConfig() tự đọc field `type`
+//      để tạo đúng Creep/Elite/Boss (mỗi loại nằm 1 file riêng trong
+//      entities/, xem entities/Enemy.js để rõ vì sao tách vậy).
 //
 // ===== MUỐN 1 NỘI TẠI (ability) HOÀN TOÀN MỚI, CHƯA CÓ SẴN? =====
 //   Đó là lúc CẦN lập trình viên — mở data/abilityRegistry.js, thêm 1 class
@@ -28,7 +29,10 @@
 //   Sau khi có tên mới trong registry thì designer lại tự do dùng tên đó ở
 //   đây, không cần đụng code nữa.
 
-import { Creep, Elite, Boss, scaleEnemyToLevel } from '../entities/Enemy.js';
+import { scaleEnemyToLevel } from '../entities/Enemy.js';
+import { Creep } from '../entities/Creep.js';
+import { Elite } from '../entities/Elite.js';
+import { Boss } from '../entities/Boss.js';
 import { createAbility } from './abilityRegistry.js';
 
 export const ENEMY_DATABASE = {

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="./battleUI.css" />
+        <style>
+            body { margin: 0; min-height: 100vh; background: #05060d; display: flex; align-items: center; justify-content: center; font-family: sans-serif; }
+            .demo-picker { display: flex; gap: 10px; position: fixed; top: 16px; left: 16px; }
+            .demo-picker button { padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; }
+        </style>
+        <title>BattleUI Demo</title>
+    </head>
+    <body>
+        <div class="demo-picker">
+            <button data-key="BUG_404">Creep</button>
+            <button data-key="THREAD_KILLER">Elite</button>
+            <button data-key="NULL_POINTER">Boss</button>
+        </div>
+
+        <script src="https://kit.fontawesome.com/c4edd7a73c.js" crossorigin="anonymous"></script>
+        <script type="module" src="./battleDemo.js"></script>
+    </body>
+</html>

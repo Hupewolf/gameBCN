@@ -1,21 +1,22 @@
-// Enemy.js — Character (Base) -> Enemy (Base) -> Creep, Elite, Boss.
-// Đúng sơ đồ Polymorphism đã bàn: cả 3 loại đều LÀ 1 Enemy, chỉ khác nhau ở
-// bộ kĩ năng (skills) và cooldown đánh thường.
+// Enemy.js — Character (Base) -> Enemy (Base). Đây là lớp CHA CHUNG cho mọi
+// loại quái. Creep/Elite/Boss giờ nằm ở FILE RIÊNG (Creep.js/Elite.js/Boss.js)
+// trong cùng thư mục — mỗi loại 1 file để dễ kiểm soát, và sau này TẠO LOẠI
+// QUÁI MỚI chỉ cần copy 1 trong 3 file đó làm mẫu, không phải lục trong 1
+// file to gồm hết mọi loại.
 //
 //   Creep : chỉ đánh thường                       -> skills = []
 //   Elite : đánh thường + 1 Skill                  -> skills = [skill]
 //   Boss  : đánh thường + 2 Skill + 1 Ability nội tại
 //
+// Mọi thứ DÙNG CHUNG giữa 3 loại (skills, abilities, cooldown đánh thường,
+// reset...) nằm HẾT ở đây — Creep/Elite/Boss chỉ khác nhau ở constructor gọi
+// super() kèm cấu hình gì, KHÔNG lặp lại logic.
+//
 // Ability nội tại của Boss TÁI SỬ DỤNG class Ability đã có sẵn ở
-// component/battleSystem/Ability.js (bắt buộc override check(), có
-// start()/stop() bật/tắt hiệu ứng) — không viết lại 1 hệ thống passive khác
-// cho đỡ trùng lặp và đỡ phải học 2 kiểu code cho cùng 1 khái niệm.
+// skills/Ability.js (bắt buộc override check(), có start()/stop() bật/tắt
+// hiệu ứng) — không viết lại 1 hệ thống passive khác cho đỡ trùng lặp.
 
 import { Character } from '../core/Character.js';
-import { Skill } from '../skills/Skill.js';
-// Ability (nội tại) không cần import ở đây — Enemy chỉ nhận instance có sẵn
-// qua addAbility(), nơi TẠO Ability con (vd: RegenAbility) mới cần import
-// từ '../skills/Ability.js' (đã chuyển vào gameSystem, không còn phụ thuộc battleSystem).
 
 export class Enemy extends Character {
     constructor(name, statsConfig, { expReward = 0, coinReward = 0, autoAttackCooldown = 3.0 } = {}) {
@@ -40,8 +41,6 @@ export class Enemy extends Character {
     }
 
     // Soát lại toàn bộ Ability nội tại — gọi mỗi tick từ BattleEngine.
-    // Copy nguyên logic "chỉ start()/stop() khi kết quả ĐỔI" từ Boss.js cũ để
-    // hành vi nội tại không bị lệch giữa 2 hệ thống.
     updateAbilities() {
         this.abilities.forEach((ability) => {
             const shouldBeActive = !!ability.check(this);
@@ -75,29 +74,8 @@ export class Enemy extends Character {
     }
 }
 
-export class Creep extends Enemy {
-    constructor(name, statsConfig, rewards = {}) {
-        super(name, statsConfig, { ...rewards, autoAttackCooldown: rewards.autoAttackCooldown ?? 3.0 });
-    }
-}
-
-export class Elite extends Enemy {
-    constructor(name, statsConfig, rewards = {}) {
-        super(name, statsConfig, { ...rewards, autoAttackCooldown: rewards.autoAttackCooldown ?? 2.5 });
-        if (rewards.skill) this.addSkill(new Skill(rewards.skill));
-    }
-}
-
-export class Boss extends Enemy {
-    constructor(name, statsConfig, rewards = {}) {
-        super(name, statsConfig, { ...rewards, autoAttackCooldown: rewards.autoAttackCooldown ?? 3.0 });
-        (rewards.skills ?? []).forEach(s => this.addSkill(new Skill(s)));
-        if (rewards.ability) this.addAbility(rewards.ability);
-    }
-}
-
-// ----- Ví dụ scale chỉ số theo level người chơi, tránh phải khởi tạo tay
-// từng con quái ngoài map (ý tưởng anh Vũ có nhắc: config data + hàm scale) -----
+// ----- Scale chỉ số quái theo level người chơi, tránh phải khởi tạo tay
+// từng con quái ngoài map — dùng CHUNG cho cả Creep/Elite/Boss. -----
 export function scaleEnemyToLevel(enemy, playerLevel) {
     enemy.stats.increaseMaxHp(playerLevel * 15, true);
     enemy.stats.atk += playerLevel * 3;

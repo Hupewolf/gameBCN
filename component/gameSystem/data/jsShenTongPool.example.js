@@ -21,6 +21,7 @@ export const JS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('⏳ Async né tránh đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.dodge += 0.04; },
+        statBonus: [{ label: 'Né tránh', value: '+4%' }],
     },
     {
         id: 'js_upg_03',
@@ -40,6 +41,7 @@ export const JS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('💪 Prototype cường hoá đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.atk += 3; },
+        statBonus: [{ label: 'ATK', value: '+3' }],
     },
     {
         id: 'js_upg_05',
@@ -48,6 +50,7 @@ export const JS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🎯 Chí mạng bất đồng bộ đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.critRate += 0.05; },
+        statBonus: [{ label: 'Chí mạng', value: '+5%' }],
     },
     // ... bổ sung cho đủ 20 nâng cấp theo mẫu trên
 ];

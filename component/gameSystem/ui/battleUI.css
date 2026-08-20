@@ -1,0 +1,202 @@
+/* battleUI.css — UI trận đấu ĐƠN GIẢN cho gameSystem/battleEngine.js.
+   Prefix "gsb-" (GameSystem Battle) để không đụng class "battle-" của
+   component/battleSystem/BattleManager.js cũ nếu 2 hệ thống tồn tại song song
+   trong lúc chuyển đổi. */
+
+.gsb-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 6, 13, .82);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+}
+
+.gsb-overlay--visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.gsb-embedded {
+    position: relative;
+    width: 100%;
+}
+
+.gsb-panel {
+    position: relative;
+    width: min(480px, 92vw);
+    background: linear-gradient(180deg, rgba(20, 24, 42, .95), rgba(10, 12, 22, .97));
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    color: var(--base-text-color-light);
+}
+
+.gsb-side { display: flex; flex-direction: column; gap: 4px; }
+
+.gsb-name {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.gsb-hpbar {
+    height: 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(148, 163, 184, .15);
+    overflow: hidden;
+}
+
+.gsb-hpfill {
+    height: 100%;
+    width: 100%;
+    transition: width .25s ease;
+}
+
+.gsb-hpfill--enemy { background: linear-gradient(90deg, #f87171, #fb923c); }
+.gsb-hpfill--player { background: linear-gradient(90deg, #4ade80, #22d3ee); }
+
+.gsb-hptext {
+    font-size: var(--font-size-base);
+    color: var(--base-text-color-muted);
+}
+
+.gsb-ability-row { display: flex; gap: 6px; flex-wrap: wrap; min-height: 20px; }
+
+.gsb-ability-badge {
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(250, 204, 21, .16);
+    color: #facc15;
+    border: 1px solid rgba(250, 204, 21, .35);
+}
+
+/* ----- Quiz ----- */
+.gsb-quiz { display: flex; flex-direction: column; gap: 10px; }
+
+.gsb-timerbar {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(148, 163, 184, .15);
+    overflow: hidden;
+}
+
+.gsb-timerfill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent-background-color);
+}
+
+.gsb-question {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+}
+
+.gsb-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.gsb-choice-btn {
+    background: rgba(148, 163, 184, .08);
+    border: 1px solid var(--surface-border-color);
+    color: var(--base-text-color-light);
+    padding: 10px;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.gsb-choice-btn:hover:not(:disabled) {
+    background: rgba(96, 165, 250, .16);
+    border-color: rgba(96, 165, 250, .45);
+}
+
+.gsb-choice-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ----- Log ----- */
+.gsb-log {
+    max-height: 110px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.5px;
+    color: var(--base-text-color-muted);
+    border-top: 1px solid rgba(148, 163, 184, .12);
+    padding-top: 8px;
+}
+
+.gsb-log-line { line-height: 1.4; }
+
+/* ----- Flee ----- */
+.gsb-flee-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(248, 113, 113, .16);
+    color: #f87171;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.gsb-flee-btn:hover { background: rgba(248, 113, 113, .28); }
+
+.gsb-hidden { display: none !important; }
+
+/* ----- Màn kết trận ----- */
+.gsb-end {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(5, 6, 13, .92);
+    border-radius: var(--radius-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+}
+
+.gsb-end--visible { opacity: 1; pointer-events: auto; }
+
+.gsb-end-title {
+    font-size: 26px;
+    font-weight: var(--font-weight-extra_bold);
+    color: var(--accent-text-color);
+}
+
+.gsb-end-rewards {
+    font-size: var(--font-size-lg);
+    color: var(--base-text-color-muted);
+}
+
+.gsb-end-btn {
+    background: var(--accent-background-color);
+    color: #201a00;
+    border: none;
+    padding: 9px 30px;
+    border-radius: var(--radius-pill);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}

@@ -20,6 +20,7 @@ export const CSS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🧩 Flexbox linh hoạt đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.dodge += 0.03; player.stats.accuracy += 0.02; },
+        statBonus: [{ label: 'Né tránh', value: '+3%' }, { label: 'Chính xác', value: '+2%' }],
     },
     {
         id: 'css_upg_03',
@@ -39,6 +40,7 @@ export const CSS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('💪 Specificity cường công đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.atk += 4; },
+        statBonus: [{ label: 'ATK', value: '+4' }],
     },
     {
         id: 'css_upg_05',
@@ -47,6 +49,7 @@ export const CSS_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🎯 Gradient chí mạng đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.critDmg += 0.1; },
+        statBonus: [{ label: 'Sát thương chí mạng', value: '+10%' }],
     },
     // ... bổ sung cho đủ 20 nâng cấp theo mẫu trên
 ];

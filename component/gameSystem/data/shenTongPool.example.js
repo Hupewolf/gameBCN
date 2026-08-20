@@ -61,6 +61,7 @@ export const C_SHEN_TONG_POOL = [
         // thay vì trigger, effect ở đây chỉ log để không phá vỡ interface chung.
         effect: (_player, _target, log) => log('🎯 Chính xác cương đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.accuracy += 0.05; },
+        statBonus: [{ label: 'Chính xác', value: '+5%' }],
     },
     {
         id: 'c_upg_05',
@@ -69,6 +70,7 @@ export const C_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🎯 Chí mạng cương đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.critRate += 0.05; },
+        statBonus: [{ label: 'Chí mạng', value: '+5%' }],
     },
     // ... bổ sung cho đủ 20 nâng cấp theo mẫu trên
 ];

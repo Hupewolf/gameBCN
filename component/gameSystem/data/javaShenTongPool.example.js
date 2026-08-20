@@ -9,6 +9,7 @@ export const JAVA_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🛡️ Đóng gói cương giáp đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.dodge += 0.06; },
+        statBonus: [{ label: 'Né tránh', value: '+6%' }],
     },
     {
         id: 'java_upg_02',
@@ -39,6 +40,7 @@ export const JAVA_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('💪 JVM cường công đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.atk += 6; },
+        statBonus: [{ label: 'ATK', value: '+6' }],
     },
     {
         id: 'java_upg_05',
@@ -47,6 +49,7 @@ export const JAVA_SHEN_TONG_POOL = [
         trigger: 'ON_ATTACK',
         effect: (_player, _target, log) => log('🎯 Đa hình chí mạng đã kích hoạt sẵn.'),
         onSelect: (player) => { player.stats.critRate += 0.04; player.stats.critDmg += 0.05; },
+        statBonus: [{ label: 'Chí mạng', value: '+4%' }, { label: 'Sát thương chí mạng', value: '+5%' }],
     },
     // ... bổ sung cho đủ 20 nâng cấp theo mẫu trên
 ];

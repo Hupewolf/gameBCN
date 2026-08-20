@@ -30,7 +30,7 @@ export class BattleEngine extends EventTarget {
     //   khác). Truyền globalTimeManager vào nếu muốn tick chiến đấu dùng chung
     //   đồng hồ với statDecay/thọ mệnh (gộp lại còn 1 interval duy nhất cho cả
     //   game) — không bắt buộc, tuỳ fen quyết định khi wiring thật.
-    constructor(player, enemy, { questionTimeLimitMs = 10_000, timeManager = null } = {}) {
+    constructor(player, enemy, { questionTimeLimitMs = 10000_000, timeManager = null } = {}) {
         super();
         this.player = player;
         this.enemy = enemy;
