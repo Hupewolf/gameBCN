@@ -21,6 +21,13 @@
     --parchment-2-l:#c3bcaa;
     --ink-l:#6b6355;
     --ink-soft-l:#948c7c;
+    --theme-rgb:199, 154, 53;
+    --stage-aura-color:rgb(199, 154, 53);
+  }
+  @property --stage-aura-color{
+    syntax:'<color>';
+    inherits:true;
+    initial-value:rgb(199, 154, 53);
   }
   *{box-sizing:border-box;}
   html,body{
@@ -41,6 +48,15 @@
     justify-content:center;
     overflow:hidden;
     background:#0a1420;
+  }
+  .stage.is-leveling-up{ animation:screen-quake .5s linear; }
+  @keyframes screen-quake{
+    0%,100%{ transform:translate(0,0); }
+    12%{ transform:translate(-8px,4px); }
+    25%{ transform:translate(7px,-5px); }
+    40%{ transform:translate(-6px,-3px); }
+    58%{ transform:translate(5px,4px); }
+    75%{ transform:translate(-3px,2px); }
   }
   .bg{
     position:absolute;
@@ -90,6 +106,36 @@
     animation: shadowPulse 5s ease-in-out infinite;
     filter:blur(2px);
   }
+  /* Hào quang cảnh giới luôn hiện sau nhân vật; khác với hiệu ứng XP bùng sáng. */
+  .stage-aura{
+    position:absolute;
+    left:50%;
+    top:54%;
+    z-index:4;
+    width:min(34vw, 390px);
+    aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+    border:2px solid color-mix(in srgb, var(--stage-aura-color) 58%, transparent);
+    border-radius:50%;
+    opacity:.72;
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--stage-aura-color) 20%, transparent) 0 26%, color-mix(in srgb, var(--stage-aura-color) 8%, transparent) 42%, transparent 68%);
+    box-shadow:0 0 18px color-mix(in srgb, var(--stage-aura-color) 55%, transparent), 0 0 44px color-mix(in srgb, var(--stage-aura-color) 25%, transparent), inset 0 0 22px color-mix(in srgb, var(--stage-aura-color) 35%, transparent);
+    animation:stage-aura-breathe 4.5s ease-in-out infinite;
+    transition:--stage-aura-color .85s ease, border-color .85s ease, box-shadow .85s ease;
+  }
+  .stage-aura::before,
+  .stage-aura::after{
+    content:"";
+    position:absolute;
+    inset:9%;
+    border:1px solid color-mix(in srgb, var(--stage-aura-color) 50%, transparent);
+    border-radius:50%;
+  }
+  .stage-aura::after{ inset:20%; border-style:dashed; animation:stage-aura-spin 15s linear infinite; }
+  @keyframes stage-aura-breathe{ 50%{ opacity:.96; transform:translate(-50%,-50%) scale(1.06); } }
+  @keyframes stage-aura-spin{ to{ transform:rotate(360deg); } }
   @keyframes shadowPulse{
     0%,100%{ transform:translate(-50%,-50%) scale(1); opacity:0.55; }
     50%{ transform:translate(-50%,-50%) scale(0.78); opacity:0.3; }
@@ -143,6 +189,53 @@
     height: 18px;
     fill: var(--ink);
   }
+
+  /* ---------- Cultivation Menu ---------- */
+  .cultivation-menu{
+    position:absolute;
+    bottom:5%;
+    left:clamp(350px, 18vw, 380px);
+    right:clamp(330px, 18vw, 380px);
+    z-index:25;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    min-height:48px;
+    padding:5px;
+    border-radius:12px;
+    background:
+      linear-gradient(rgba(239, 224, 192, 0.97), rgba(220, 195, 143, 0.97)) padding-box,
+      linear-gradient(135deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark) 100%) border-box;
+    border:3px solid transparent;
+    box-shadow:0 4px 12px rgba(0,0,0,0.24), inset 0 0 0 1px rgba(255,235,200,0.4);
+  }
+  .cultivation-menu__item{
+    flex:0 0 auto;
+    min-width:86px;
+    border:0;
+    border-radius:7px;
+    padding:9px 7px;
+    background:transparent;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:700;
+    white-space:nowrap;
+    transition:background .2s ease, color .2s ease, transform .2s ease;
+  }
+  .cultivation-menu__item:hover,
+  .cultivation-menu__item:focus-visible{
+    background:rgba(138,90,46,0.16);
+    outline:none;
+  }
+  .cultivation-menu__item.is-active{
+    color:#fff4d4;
+    background:linear-gradient(180deg, #8a5a2e, #5a3a1e);
+    box-shadow:inset 0 1px rgba(255,235,200,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .cultivation-menu::-webkit-scrollbar{ display:none; }
 
   /* ---------- Realm Button List ---------- */
   .realm-list{
@@ -264,14 +357,14 @@
   /* ---------- Right Panel (Thống kê) ---------- */
   .right-panel {
     position: absolute;
-    top: 25px;
+    top: 86px;
     right: 25px;
     z-index: 20;
     display: flex;
     flex-direction: column;
     gap: 12px;
     width: 300px;
-    max-height: calc(100vh - 50px);
+    max-height: calc(100vh - 111px);
     overflow-y: auto;
     overflow-x: hidden;
     padding: 10px;
@@ -294,6 +387,41 @@
     flex-direction: column;
     gap: 12px;
   }
+  .debug-controls{
+    position:absolute;
+    top:25px;
+    right:25px;
+    z-index:40;
+    display:flex;
+    gap:7px;
+  }
+  .debug-levelup, .debug-reset{
+    padding:10px 14px;
+    border:2px solid rgba(var(--theme-rgb), .85);
+    border-radius:9px;
+    color:#fff6d8;
+    background:linear-gradient(180deg, rgba(var(--theme-rgb), .94), #4c3019);
+    font:700 13px "Segoe UI", sans-serif;
+    box-shadow:0 0 12px rgba(var(--theme-rgb), .48), inset 0 1px rgba(255,255,255,.34);
+    transition:background .55s ease, border-color .55s ease, box-shadow .55s ease, transform .18s ease;
+  }
+  .debug-levelup:hover:not(:disabled){ transform:translateY(-2px); }
+  .debug-levelup:disabled{ cursor:not-allowed; opacity:.7; }
+  .debug-reset{ background:linear-gradient(180deg, #756a5a, #41362b); }
+  .debug-reset:hover{ transform:translateY(-2px); }
+  .realm-unlocked-mark{ color:var(--wood-mid); font-size:21px; font-weight:800; line-height:24px; }
+
+  /* Accent của giao diện thay đổi cùng màu hào quang tầng hiện tại. */
+  .back-btn, .cultivation-menu, .realm-btn, .panel-block, .exp-bar-frame, .study-modal{
+    box-shadow:0 0 0 1px rgba(var(--theme-rgb), .32), 0 4px 12px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,235,200,.35);
+    transition:box-shadow .55s ease, border-color .55s ease;
+  }
+  .cultivation-menu__item.is-active, .suggestion-btn, .study-action:not(.study-action--review){
+    background:linear-gradient(180deg, rgba(var(--theme-rgb), .96), #4c3019);
+    box-shadow:inset 0 1px rgba(255,255,255,.3), 0 0 8px rgba(var(--theme-rgb), .35);
+    transition:background-color .55s ease, box-shadow .55s ease;
+  }
+
 
   .panel-header {
     text-align: center;
@@ -422,10 +550,89 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    font-family:inherit;
     transition: background 0.2s;
     text-align: center;
   }
   .suggestion-btn:hover { background: var(--wood-mid); }
+
+  /* ---------- Study Demo ---------- */
+  .study-overlay{
+    position:fixed;
+    inset:0;
+    z-index:110;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:rgba(3, 8, 12, 0.4);
+    backdrop-filter:blur(2px);
+  }
+  .study-overlay.is-open{ display:flex; }
+  .study-modal{
+    position:relative;
+    z-index:2;
+    width:min(50vw, 900px);
+    min-width:420px;
+    padding:clamp(22px, 3vw, 42px);
+    border:3px solid transparent;
+    border-radius:16px;
+    background:
+      linear-gradient(#f5e6c3, #dec38e) padding-box,
+      linear-gradient(135deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark) 100%) border-box;
+    box-shadow:0 18px 45px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.5);
+    text-align:center;
+  }
+  .study-modal__close{ position:absolute; top:10px; right:13px; border:0; background:transparent; color:var(--ink-soft); font-size:25px; line-height:1; }
+  .study-modal__title{ margin:0; color:var(--ink); font-size:clamp(22px, 3vw, 30px); }
+  .study-modal__desc{ margin:10px auto 20px; max-width:440px; color:var(--ink-soft); font-size:14px; line-height:1.55; }
+  .study-modal__total{ margin:0 auto 18px; padding:9px 14px; width:max-content; max-width:100%; border-radius:99px; color:#5b3a17; background:rgba(255,249,221,.58); border:1px solid rgba(138,90,46,.38); font-size:14px; font-weight:700; }
+  .study-modal__actions{ display:flex; justify-content:center; gap:12px; }
+  .study-action{ min-width:145px; padding:11px 16px; border:2px solid #6a421c; border-radius:8px; color:#fff0c9; background:linear-gradient(#8a5a2e,#5a3a1e); font-weight:800; box-shadow:inset 0 1px rgba(255,255,255,.25); transition:transform .18s ease, filter .18s ease; }
+  .study-action:hover{ transform:translateY(-2px); filter:brightness(1.1); }
+  .study-action--review{ color:var(--ink); background:linear-gradient(#f8e6b9,#d9b96f); }
+  .xp-gain{ min-height:22px; margin:17px 0 0; color:#76501c; font-weight:800; opacity:0; transition:opacity .2s ease; }.xp-gain.show{ opacity:1; }
+  .cultivation-aura{
+    position:fixed;
+    z-index:1;
+    pointer-events:none;
+    opacity:0;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(255,255,225,1) 0 6%, rgba(255,233,113,.98) 18%, rgba(255,192,45,.82) 38%, rgba(242,140,15,.45) 58%, transparent 76%);
+    -webkit-mask-image:url('../../img/character/Code_Generated_Image.png');
+    mask-image:url('../../img/character/Code_Generated_Image.png');
+    -webkit-mask-size:contain;
+    mask-size:contain;
+    -webkit-mask-repeat:no-repeat;
+    mask-repeat:no-repeat;
+    -webkit-mask-position:center;
+    mask-position:center;
+    filter:drop-shadow(0 0 12px rgba(255,252,183,1)) drop-shadow(0 0 28px rgba(255,205,47,1)) drop-shadow(0 0 48px rgba(238,151,14,.8));
+  }
+  .cultivation-ring{
+    position:fixed;
+    z-index:0;
+    pointer-events:none;
+    border:3px solid rgba(255,238,135,.95);
+    border-radius:50%;
+    opacity:0;
+    background:radial-gradient(circle, rgba(255,225,92,.24) 0 28%, rgba(255,188,39,.09) 48%, transparent 70%);
+    box-shadow:0 0 12px 5px rgba(255,246,159,.95), 0 0 36px 12px rgba(255,196,44,.78), inset 0 0 18px rgba(255,248,173,.95);
+  }
+  .cultivation-aura.is-active{ animation:aura-ripple 1.25s cubic-bezier(.15,.7,.25,1) forwards; }
+  .cultivation-ring.is-active{ animation:ring-ripple 1.25s cubic-bezier(.1,.68,.2,1) forwards; }
+  @keyframes aura-ripple{
+    0%{ opacity:0; transform:scale(.52); }
+    16%{ opacity:1; }
+    64%{ opacity:.66; }
+    100%{ opacity:0; transform:scale(1.78); }
+  }
+  @keyframes ring-ripple{
+    0%{ opacity:0; transform:scale(.18) rotate(0deg); }
+    15%{ opacity:1; }
+    65%{ opacity:.72; }
+    100%{ opacity:0; transform:scale(2.15) rotate(110deg); }
+  }
 
   /* ---------- Tooltip ---------- */
   .tooltip{
@@ -650,6 +857,99 @@
   .stage-node.active:hover {
     transform: scale(1.25);
   }
+
+  /* Tablet: chuyển sang layout lưới để các khối không che lên nhau. */
+  @media (max-width: 1180px){
+    html,body{ height:auto; min-height:100%; overflow:auto; }
+    .stage{
+      min-height:100vh;
+      height:auto;
+      display:grid;
+      grid-template-columns:minmax(215px, 270px) minmax(360px, 1fr);
+      grid-template-rows:560px auto auto;
+      grid-template-areas:"realm center" "panel panel" "menu menu";
+      align-items:start;
+      gap:18px;
+      padding:92px 20px 28px;
+      overflow:visible;
+    }
+    .cultivation-menu{
+      position:relative;
+      grid-area:menu;
+      top:auto; right:auto; bottom:auto; left:auto;
+      width:100%;
+    }
+    .realm-list{
+      position:relative;
+      grid-area:realm;
+      top:auto; left:auto;
+      width:100%; max-height:560px;
+      padding:8px 12px 8px 8px;
+    }
+    .exp-wrap{ position:relative; grid-area:center; left:auto; top:auto; transform:none; justify-self:center; align-self:start; }
+    .char-wrap{ position:relative; grid-area:center; left:auto; top:auto; width:min(36vw,280px); transform:none; justify-self:center; align-self:center; animation:float-in-grid 5s ease-in-out infinite; }
+    .stage-aura{ position:relative; grid-area:center; left:auto; top:auto; width:min(42vw,340px); transform:none; justify-self:center; align-self:center; animation:stage-aura-breathe-grid 4.5s ease-in-out infinite; }
+    .ground-shadow{ position:relative; grid-area:center; left:auto; top:auto; width:40%; height:26px; transform:none; justify-self:center; align-self:end; animation:none; }
+    .stage-tracker-wrap{ position:relative; grid-area:center; left:auto; bottom:auto; transform:none; justify-self:center; align-self:end; }
+    .right-panel{
+      position:relative;
+      grid-area:panel;
+      top:auto; right:auto;
+      width:100%; max-height:none;
+      padding:0;
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      align-items:start;
+    }
+    .debug-controls{ position:fixed; top:14px; right:14px; }
+    .panel-block{ height:100%; }
+  }
+  @keyframes float-in-grid{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-12px); }
+  }
+  @keyframes stage-aura-breathe-grid{ 50%{ opacity:.96; transform:scale(1.06); } }
+
+  /* Mobile: mỗi khu vực có một hàng riêng; menu cuộn ngang thay vì ép chữ hoặc chồng khối. */
+  @media (max-width: 700px){
+    .stage{
+      grid-template-columns:1fr;
+      grid-template-rows:auto 290px auto auto auto auto;
+      grid-template-areas:"exp" "character" "tracker" "realm" "panel" "menu";
+      gap:14px;
+      padding:82px 12px 24px;
+    }
+    .back-btn{ top:16px; left:12px; }
+    .cultivation-menu{
+      justify-content:flex-start;
+      overflow-x:auto;
+      scrollbar-width:thin;
+      -webkit-overflow-scrolling:touch;
+    }
+    .cultivation-menu__item{ flex:0 0 auto; min-width:94px; font-size:12px; }
+    .exp-wrap{ grid-area:exp; }
+    .char-wrap{ grid-area:character; width:min(64vw,250px); }
+    .stage-aura{ grid-area:character; width:min(76vw,300px); }
+    .ground-shadow{ display:none; }
+    .stage-tracker-wrap{ grid-area:tracker; width:min(100%,450px); padding:8px 10px; overflow:hidden; }
+    .stage-line{ width:clamp(8px, 4vw, 20px); }
+    .stage-node{ width:28px; height:28px; font-size:12px; }
+    .realm-list{
+      grid-area:realm;
+      flex-direction:row;
+      max-height:none;
+      overflow-x:auto;
+      overflow-y:visible;
+      padding:8px;
+    }
+    .realm-btn{ flex:0 0 184px; }
+    .right-panel{ grid-area:panel; grid-template-columns:1fr; }
+    .exp-bar-frame{ width:min(78vw,280px); }
+    .study-overlay{ padding:14px; }
+    .study-modal{ width:100%; min-width:0; }
+    .study-modal__actions{ flex-direction:column; align-items:stretch; }
+    .study-action{ width:100%; }
+  }
 </style>
 </head>
 <body>
@@ -658,6 +958,7 @@
     <div class="vignette"></div>
 
     <div class="ground-shadow"></div>
+    <div class="stage-aura" id="stageAura" aria-hidden="true"></div>
 
     <!-- Nút Quay Lại -->
     <a href="../room/room.html" class="back-btn">
@@ -666,6 +967,22 @@
       </svg>
       Quay lại
     </a>
+    <div class="debug-controls">
+      <button class="debug-levelup" id="debugLevelUp" type="button" title="Nút demo — sẽ bỏ ở bản chính thức">Đột phá cảnh giới</button>
+      <button class="debug-reset" id="debugResetXp" type="button" title="Nút demo — sẽ bỏ ở bản chính thức">Reset XP</button>
+    </div>
+
+    <!-- Menu chữ tạm thời: các khu vực chưa có trang riêng nên chỉ đổi trạng thái đang chọn. -->
+    <nav class="cultivation-menu" aria-label="Khu vực tu tiên">
+      <button class="cultivation-menu__item is-active" type="button">Tu luyện</button>
+      <button class="cultivation-menu__item" type="button">Công pháp</button>
+      <button class="cultivation-menu__item" type="button">Bí cảnh</button>
+      <button class="cultivation-menu__item" type="button">Luyện đan</button>
+      <button class="cultivation-menu__item" type="button">Tông môn</button>
+      <button class="cultivation-menu__item" type="button">Tàng kinh các</button>
+      <button class="cultivation-menu__item" type="button">Đạo hữu</button>
+      <button class="cultivation-menu__item" type="button">Động phủ</button>
+    </nav>
 
     <!-- EXP bar (independent of character float) -->
     <div class="exp-wrap">
@@ -697,7 +1014,7 @@
           <div class="cultivation-tuvi-label">Tu Vi</div>
           <div class="cultivation-tuvi-val">
             <svg class="tuvi-icon" viewBox="0 0 24 24"><path d="M12 2C8 6 4 11 4 15C4 19.42 7.58 23 12 23C16.42 23 20 19.42 20 15C20 11 16 6 12 2ZM12 21C8.69 21 6 18.31 6 15C6 11.83 9.14 7.6 12 4.09C14.86 7.6 18 11.83 18 15C18 18.31 15.31 21 12 21ZM12 11C9.79 11 8 12.79 8 15H10C10 13.9 10.9 13 12 13V11Z"/></svg>
-            810 / 1.000
+            <span id="cultivationXp">81 / 100</span>
           </div>
         </div>
       </div>
@@ -756,7 +1073,7 @@
         <div class="suggestion-content">
           <div class="suggestion-title">Ôn tập DOM & Event</div>
           <div class="suggestion-desc">Bài học tiếp theo bạn nên học để hoàn thành điều kiện.</div>
-          <div class="suggestion-btn">Bắt đầu học</div>
+          <button class="suggestion-btn" id="openStudyDemo" type="button">Bắt đầu học</button>
         </div>
       </div>
     </div>
@@ -805,6 +1122,22 @@
         <!-- buttons 2-10 injected by script -->
     </div>
 
+    <div class="study-overlay" id="studyOverlay" aria-hidden="true">
+      <div class="cultivation-ring" id="cultivationRing"></div>
+      <div class="cultivation-aura" id="cultivationAura"></div>
+      <section class="study-modal" role="dialog" aria-modal="true" aria-labelledby="studyModalTitle">
+        <button class="study-modal__close" id="closeStudyDemo" type="button" aria-label="Đóng">×</button>
+        <h2 class="study-modal__title" id="studyModalTitle">Tu luyện tri thức</h2>
+        <p class="study-modal__desc">Chọn một hoạt động mẫu. Mỗi lần hoàn thành, tu vi sẽ được cộng vào thanh cảnh giới và tổng XP của bạn.</p>
+        <div class="study-modal__total" id="totalXpDisplay">Tổng tu vi: 81 XP</div>
+        <div class="study-modal__actions">
+          <button class="study-action" data-xp="18" data-action="Học tập" type="button">Học tập · +18 XP</button>
+          <button class="study-action study-action--review" data-xp="12" data-action="Ôn luyện" type="button">Ôn luyện · +12 XP</button>
+        </div>
+        <div class="xp-gain" id="xpGain" aria-live="polite"></div>
+      </section>
+    </div>
+
     <!-- Tooltip panel -->
     <div class="tooltip" id="tooltip">
       <div class="tooltip-title" id="tipTitle">Điều kiện đột phá</div>
@@ -828,8 +1161,45 @@
     { num:10, name:"Tiên Nhân",  locked:true },
   ];
 
-  const CURRENT_LEVEL = 1; // Luyện Khí tầng 1
   const TOTAL_LEVELS = 10;
+  const REALM_AURA_COLORS = [
+    '199, 154, 53',  // Luyện Khí: vàng trầm cơ bản
+    '89, 171, 113',  // Trúc Cơ: lục ngọc
+    '73, 157, 202',  // Kim Đan: lam thủy
+    '130, 104, 194', // Nguyên Anh: tím linh lực
+    '201, 91, 94',   // Hoá Thần: đỏ chu sa
+    '65, 185, 183',  // Luyện Hư: thanh ngọc
+    '65, 143, 119',  // Hợp Thể: bích lục
+    '205, 116, 173', // Đại Thừa: hồng liên
+    '94, 102, 181',  // Độ Kiếp: chàm thiên kiếp
+    '221, 232, 239', // Tiên Nhân: bạch kim viên mãn
+  ];
+  // Theo quy chế XP: 100 × 1.11^(cảnh giới - 1) × (1 + 0.12 × (tầng - 1)).
+  const xpRequiredForStage = (realmIndex, stage) =>
+    Math.round(100 * Math.pow(1.11, realmIndex) * (1 + (stage - 1) * 0.12));
+  const getProgression = (totalXp) => {
+    let remainingXp = totalXp;
+    for (let realmIndex = 0; realmIndex < REALMS.length; realmIndex++) {
+      for (let stage = 1; stage <= TOTAL_LEVELS; stage++) {
+        const requiredXp = xpRequiredForStage(realmIndex, stage);
+        if (remainingXp < requiredXp || (realmIndex === REALMS.length - 1 && stage === TOTAL_LEVELS)) {
+          return { realmIndex, stage, currentXp: Math.min(remainingXp, requiredXp), requiredXp };
+        }
+        remainingXp -= requiredXp;
+      }
+    }
+  };
+  const totalXpAt = (targetRealmIndex, targetStage) => {
+    let sum = 0;
+    for (let realmIndex = 0; realmIndex <= targetRealmIndex; realmIndex++) {
+      const lastStage = realmIndex === targetRealmIndex ? targetStage - 1 : TOTAL_LEVELS;
+      for (let stage = 1; stage <= lastStage; stage++) sum += xpRequiredForStage(realmIndex, stage);
+    }
+    return sum;
+  };
+  let totalXp = Math.max(0, Number(localStorage.getItem('demoCultivationTotalXp')) || 81);
+  let currentProgress = getProgression(totalXp);
+  const CURRENT_LEVEL = currentProgress.stage;
 
   // ---------- Realm List Generation ----------
   const realmList = document.getElementById('realmList');
@@ -872,6 +1242,19 @@
     `;
     realmList.appendChild(el);
   });
+
+  function updateRealmUnlocks(currentRealmIndex){
+    realmList.querySelectorAll('.realm-btn').forEach((btn, index) => {
+      const unlocked = index <= currentRealmIndex;
+      btn.dataset.locked = String(!unlocked);
+      btn.classList.toggle('locked', !unlocked);
+      if (index > 0) {
+        btn.querySelector('.realm-icon').innerHTML = unlocked
+          ? '<span class="realm-unlocked-mark" aria-label="Đã mở khóa">✦</span>'
+          : lockIconSVG();
+      }
+    });
+  }
 
   // ---------- Stage Tracker Generation ----------
   const stageTracker = document.getElementById('stageTracker');
@@ -941,8 +1324,8 @@
 
   function unlockedTooltipHTML(){
     return `
-      <div class="tooltip-row"><span>Cảnh giới hiện tại</span><span>Luyện Khí — Tầng 1</span></div>
-      <div class="tooltip-row"><span>Linh lực yêu cầu</span><span>810 / 1.000</span></div>
+      <div class="tooltip-row"><span>Cảnh giới hiện tại</span><span>${REALMS[currentProgress.realmIndex].name} — Tầng ${currentProgress.stage}</span></div>
+      <div class="tooltip-row"><span>Linh lực yêu cầu</span><span>${currentProgress.currentXp} / ${currentProgress.requiredXp} XP</span></div>
       <div class="tooltip-row"><span>Đan dược hỗ trợ</span><span>Không có</span></div>
       <div class="tooltip-row"><span>Tỷ lệ thành công</span><span>100%</span></div>
       <div class="tooltip-note">Tu luyện đầy thanh EXP để đột phá lên Tầng 2.</div>
@@ -958,11 +1341,11 @@
   }
 
   document.querySelectorAll('.realm-btn').forEach((btn, idx)=>{
-    const locked = btn.dataset.locked === 'true';
     const name = btn.dataset.name;
     const prevName = idx > 0 ? REALMS[idx-1].name : '';
 
     btn.addEventListener('mouseenter', (e)=>{
+      const locked = btn.dataset.locked === 'true';
       tipTitle.textContent = locked ? name : 'Thông tin cảnh giới';
       tipBody.innerHTML = locked ? lockedTooltipHTML(name, prevName) : unlockedTooltipHTML();
       tip.classList.add('show');
@@ -978,12 +1361,35 @@
 
   // ---------- EXP bar Animation ----------
   const expFill = document.getElementById('expFill');
-  const EXP_PERCENT = 81; // 81% for Luyện Khí tầng 1
+  const expPercent = document.getElementById('expPercent');
+
+  function renderExperience(){
+    currentProgress = getProgression(totalXp);
+    const { realmIndex, stage, currentXp, requiredXp } = currentProgress;
+    const percent = Math.min(100, (currentXp / requiredXp) * 100);
+    document.querySelector('.exp-title').textContent = `${REALMS[realmIndex].name} Tầng ${stage}`;
+    document.querySelector('.cultivation-name').textContent = `${REALMS[realmIndex].name} Tầng ${stage}`;
+    document.getElementById('cultivationXp').textContent = `${currentXp} / ${requiredXp}`;
+    updateRealmUnlocks(realmIndex);
+    const stageColor = REALM_AURA_COLORS[realmIndex];
+    document.getElementById('stageAura').style.setProperty('--stage-aura-color', `rgb(${stageColor})`);
+    document.documentElement.style.setProperty('--theme-rgb', stageColor);
+    expPercent.textContent = `${Math.round(percent)}%`;
+    expFill.style.width = `${percent}%`;
+    document.getElementById('totalXpDisplay').textContent = `Tổng tu vi: ${totalXp.toLocaleString('vi-VN')} XP`;
+
+    stageTracker.querySelectorAll('.stage-node').forEach((node, index) => {
+      node.className = `stage-node ${index + 1 < stage ? 'completed' : index + 1 === stage ? 'active' : 'locked'}`;
+    });
+    stageTracker.querySelectorAll('.stage-line').forEach((line, index) => {
+      line.classList.toggle('active', index + 1 < stage);
+    });
+  }
   
   const expFrame = document.getElementById('expFrame');
   expFrame.addEventListener('mouseenter', (e) => {
         tipTitle.textContent = `Tiến trình Tu Luyện`;
-        tipBody.innerHTML = `<div class="tooltip-row"><span>Tu vi hiện tại</span><span>810/1000</span></div><div class="tooltip-note">Sắp đạt đủ linh khí để đột phá.</div>`;
+        tipBody.innerHTML = `<div class="tooltip-row"><span>Tu vi hiện tại</span><span>${currentProgress.currentXp} / ${currentProgress.requiredXp} XP</span></div><div class="tooltip-note">Sắp đạt đủ linh khí để đột phá.</div>`;
         tip.classList.add('show');
         positionTooltip(e.clientX, e.clientY);
   });
@@ -992,7 +1398,108 @@
 
 
   requestAnimationFrame(()=>{
-    setTimeout(()=>{ expFill.style.width = EXP_PERCENT + '%'; }, 150);
+    setTimeout(renderExperience, 150);
+  });
+
+  // Các trang con chưa được tạo nên menu hiện chỉ phản hồi trạng thái đang chọn.
+  document.querySelectorAll('.cultivation-menu__item').forEach((item) => {
+    item.addEventListener('click', () => {
+      document.querySelector('.cultivation-menu__item.is-active')?.classList.remove('is-active');
+      item.classList.add('is-active');
+    });
+  });
+
+  // ---------- Study / Review Demo ----------
+  const studyOverlay = document.getElementById('studyOverlay');
+  const cultivationAura = document.getElementById('cultivationAura');
+  const cultivationRing = document.getElementById('cultivationRing');
+  const xpGain = document.getElementById('xpGain');
+
+  function openStudyDemo(){
+    studyOverlay.classList.add('is-open');
+    studyOverlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeStudyDemo(){
+    studyOverlay.classList.remove('is-open');
+    studyOverlay.setAttribute('aria-hidden', 'true');
+  }
+  function playCultivationAura(){
+    const character = document.querySelector('.char-img').getBoundingClientRect();
+    cultivationAura.style.left = `${character.left}px`;
+    cultivationAura.style.top = `${character.top}px`;
+    cultivationAura.style.width = `${character.width}px`;
+    cultivationAura.style.height = `${character.height}px`;
+    cultivationAura.classList.remove('is-active');
+    void cultivationAura.offsetWidth;
+    cultivationAura.classList.add('is-active');
+
+    const ringSize = Math.max(character.width, character.height) * 0.76;
+    cultivationRing.style.width = `${ringSize}px`;
+    cultivationRing.style.height = `${ringSize}px`;
+    cultivationRing.style.left = `${character.left + character.width / 2 - ringSize / 2}px`;
+    cultivationRing.style.top = `${character.top + character.height / 2 - ringSize / 2}px`;
+    cultivationRing.classList.remove('is-active');
+    void cultivationRing.offsetWidth;
+    cultivationRing.classList.add('is-active');
+  }
+
+  document.getElementById('openStudyDemo').addEventListener('click', openStudyDemo);
+  document.getElementById('closeStudyDemo').addEventListener('click', closeStudyDemo);
+  studyOverlay.addEventListener('click', (event) => {
+    if (event.target === studyOverlay) closeStudyDemo();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeStudyDemo();
+  });
+  document.querySelectorAll('.study-action').forEach((button) => {
+    button.addEventListener('click', () => {
+      const amount = Number(button.dataset.xp);
+      totalXp += amount;
+      localStorage.setItem('demoCultivationTotalXp', String(totalXp));
+      renderExperience();
+      playCultivationAura();
+      xpGain.textContent = `${button.dataset.action}: +${amount} XP`;
+      xpGain.classList.remove('show');
+      void xpGain.offsetWidth;
+      xpGain.classList.add('show');
+    });
+  });
+
+  const debugLevelUp = document.getElementById('debugLevelUp');
+  const debugResetXp = document.getElementById('debugResetXp');
+  function levelUpForDemo(){
+    const { currentXp, requiredXp, realmIndex, stage } = currentProgress;
+    if (realmIndex === REALMS.length - 1) {
+      debugLevelUp.disabled = true;
+      debugLevelUp.textContent = 'Đã đạt Tiên Nhân';
+      return;
+    }
+    // Nút demo bỏ qua sang cảnh giới lớn tiếp theo và giữ nguyên bậc 1–10.
+    const nextRealmIndex = Math.min(realmIndex + 1, REALMS.length - 1);
+    const nextRequiredXp = xpRequiredForStage(nextRealmIndex, stage);
+    const progressRatio = currentXp / requiredXp;
+    totalXp = totalXpAt(nextRealmIndex, stage) + Math.round(progressRatio * nextRequiredXp);
+    localStorage.setItem('demoCultivationTotalXp', String(totalXp));
+    document.getElementById('stage').classList.remove('is-leveling-up');
+    void document.getElementById('stage').offsetWidth;
+    document.getElementById('stage').classList.add('is-leveling-up');
+    renderExperience();
+    if (nextRealmIndex === REALMS.length - 1) {
+      debugLevelUp.disabled = true;
+      debugLevelUp.textContent = 'Đã đạt Tiên Nhân';
+    }
+  }
+  debugLevelUp.addEventListener('click', levelUpForDemo);
+  debugResetXp.addEventListener('click', () => {
+    if (!window.confirm('Reset toàn bộ XP demo về 0?')) return;
+    totalXp = 0;
+    localStorage.setItem('demoCultivationTotalXp', '0');
+    debugLevelUp.disabled = false;
+    debugLevelUp.textContent = 'Đột phá cảnh giới';
+    renderExperience();
+  });
+  document.getElementById('stage').addEventListener('animationend', (event) => {
+    if (event.animationName === 'screen-quake') event.currentTarget.classList.remove('is-leveling-up');
   });
 </script>
 </body>
